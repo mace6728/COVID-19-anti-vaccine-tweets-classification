@@ -54,26 +54,19 @@ Macro-F1 會平均每個標籤的 F1，因此稀有標籤（如 religious）是�
 
 主要檔案職責：
 
-- HW1_112550043.py
-  - 前處理：JSON 轉 CSV、清洗、標籤二值化、統計與 metadata 產生
-- dataset.py
-  - DataLoader 與 Dataset
-  - 支援 vocab-based（bilstm）與 tokenizer-based（transformer）
-- models/transformer_multilabel.py
-  - Transformer backbone
-  - Multi-sample Dropout
-  - Linear head / Label Attention head
-- losses.py
-  - Asymmetric Loss（ASL）
-- evaluate.py
-  - loss、macro/micro F1、per-label F1、機率輸出
-- threshold_tuner.py
-  - per-label threshold 搜尋
-- train.py
-  - 訓練主流程、驗證、checkpoint、threshold tuning
-- predict.py
-  - 載入最佳 checkpoint + thresholds
-  - 產生 submission.csv
+所有流程都在單一檔案 `HW1_112550043.py`，以子指令區分：
+
+- `preprocess`：JSON 轉 CSV、清洗、標籤二值化、統計與 metadata 產生
+- `train`：訓練、驗證、checkpoint、threshold tuning
+- `predict`：載入最佳 checkpoint + thresholds，產生 submission.csv
+- `metrics`：在驗證集上重新評估一個 checkpoint
+
+主要類別與函式：
+
+- `TransformerMultiLabelClassifier`：Transformer backbone、Multi-sample Dropout、Linear head / Label Attention head
+- `AsymmetricLoss`：ASL
+- `evaluate_model()`：loss、macro/micro F1、per-label F1
+- `tune_per_label_thresholds()`：per-label threshold 搜尋
 
 ---
 
@@ -103,7 +96,7 @@ preprocessed/metadata.json 已提供：
 - 各類別 pos_weight（recommended_bce_pos_weight）
 - train/val rate drift
 
-這些資訊已被 train.py 直接讀取並套用。
+這些資訊已被 train 子指令直接讀取並套用。
 
 ---
 
@@ -172,9 +165,9 @@ ASL 常見優勢：
 
 ---
 
-## 6. 訓練流程（train.py）逐步說明
+## 6. 訓練流程（train 子指令）逐步說明
 
-每次執行 train.py，會依序進行：
+每次執行 train 子指令，會依序進行：
 
 1. 讀取 CLI 參數
 2. 設定 seed（random、numpy、torch）
@@ -204,7 +197,7 @@ ASL 常見優勢：
 
 ## 7. Threshold Tuning 策略
 
-實作位置：threshold_tuner.py
+實作位置：`tune_per_label_thresholds()`
 
 邏輯：
 
@@ -244,7 +237,7 @@ ls preprocessed
 ### 8.3 先做 tiny smoke test（可選，但強烈建議）
 
 ~~~bash
-python train.py \
+python HW1_112550043.py train \
   --model-type transformer \
   --pretrained-model hf-internal-testing/tiny-random-roberta \
   --epochs 1 \
@@ -257,7 +250,7 @@ python train.py \
 ### 8.4 CT-BERT 第一輪正式設定（推薦）
 
 ~~~bash
-python train.py \
+python HW1_112550043.py train \
   --model-type transformer \
   --pretrained-model digitalepidemiologylab/covid-twitter-bert-v2 \
   --head-type linear \
@@ -285,7 +278,7 @@ python train.py \
 ### 8.5 產生提交檔
 
 ~~~bash
-python predict.py \
+python HW1_112550043.py predict \
   --checkpoint artifacts/ctbert_round1_asl/best_model.pt \
   --threshold-file artifacts/ctbert_round1_asl/thresholds.json \
   --sample-submission sample_submission.csv \
@@ -405,7 +398,7 @@ python -m pip install transformers
 
 1. 已完成訓練並有 best_model.pt
 2. 已產生 thresholds.json
-3. predict.py 已成功產生 submission.csv
+3. predict 子指令已成功產生 submission.csv
 4. submission.csv 列數等於 test 筆數
 5. submission.csv 欄位名與順序完全對齊 sample_submission.csv
 6. 值域為 0/1，無 NaN
@@ -425,7 +418,7 @@ python -m pip install transformers
 
 ~~~bash
 # 1) train
-python train.py \
+python HW1_112550043.py train \
   --model-type transformer \
   --pretrained-model digitalepidemiologylab/covid-twitter-bert-v2 \
   --head-type linear \
@@ -440,7 +433,7 @@ python train.py \
   --output-dir artifacts/ctbert_round1_asl
 
 # 2) predict
-python predict.py \
+python HW1_112550043.py predict \
   --checkpoint artifacts/ctbert_round1_asl/best_model.pt \
   --threshold-file artifacts/ctbert_round1_asl/thresholds.json \
   --output-file artifacts/ctbert_round1_asl/submission.csv

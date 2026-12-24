@@ -40,15 +40,7 @@
 
 ```text
 HW1_dataset/
-  HW1_112550043.py                  # 前處理主程式（raw json -> preprocessed CSV）
-  train.py                          # 訓練主程式（bilstm / transformer）
-  predict.py                        # 推論與 submission 生成
-  dataset.py                        # Dataset/DataLoader、vocab、embedding matrix
-  evaluate.py                       # macro/micro/per-label F1、loss、predict probs
-  threshold_tuner.py                # per-label 閾值搜尋
-  losses.py                         # BCE / ASL
-  models/
-    bilstm_attention.py             # BiLSTM + MHA 模型
+  HW1_112550043.py                  # 前處理、訓練、推論、評估（子指令）
   preprocessed/
     train_preprocessed.csv
     val_preprocessed.csv
@@ -135,7 +127,7 @@ python HW1_112550043.py \
 
 ## 5. 模型設計（BiLSTM + Multi-Head Attention）
 
-模型位於 `models/bilstm_attention.py`。
+模型是 `HW1_112550043.py` 裡的 `BiLSTMMultiHeadAttention`。
 
 ## 5.1 結構分解
 
@@ -170,7 +162,7 @@ python HW1_112550043.py \
 
 ---
 
-## 6. 訓練流程（train.py）
+## 6. 訓練流程（train 子指令）
 
 ## 6.1 高層流程
 
@@ -252,7 +244,7 @@ pip install -r requirements.txt
 ## 8.2 訓練（正式設定）
 
 ```bash
-python train.py \
+python HW1_112550043.py train \
   --model-type bilstm \
   --data-dir preprocessed \
   --output-dir artifacts/formal_bilstm \
@@ -278,7 +270,7 @@ python train.py \
 ## 8.3 推論與提交檔生成
 
 ```bash
-python predict.py \
+python HW1_112550043.py predict \
   --data-dir preprocessed \
   --checkpoint artifacts/formal_bilstm/best_model.pt \
   --threshold-file artifacts/formal_bilstm/thresholds.json \
@@ -347,7 +339,7 @@ python -c "import pandas as pd; s=pd.read_csv('sample_submission.csv',nrows=0).c
 若你要接 GloVe：
 
 ```bash
-python train.py \
+python HW1_112550043.py train \
   --model-type bilstm \
   --data-dir preprocessed \
   --output-dir artifacts/formal_bilstm_glove \
@@ -444,10 +436,10 @@ python train.py \
 
 ```bash
 # 1) 訓練
-python train.py --model-type bilstm --data-dir preprocessed --output-dir artifacts/formal_bilstm
+python HW1_112550043.py train --model-type bilstm --data-dir preprocessed --output-dir artifacts/formal_bilstm
 
 # 2) 推論
-python predict.py --data-dir preprocessed --checkpoint artifacts/formal_bilstm/best_model.pt --threshold-file artifacts/formal_bilstm/thresholds.json --sample-submission sample_submission.csv --output-file artifacts/formal_bilstm/submission_formal.csv
+python HW1_112550043.py predict --data-dir preprocessed --checkpoint artifacts/formal_bilstm/best_model.pt --threshold-file artifacts/formal_bilstm/thresholds.json --sample-submission sample_submission.csv --output-file artifacts/formal_bilstm/submission_formal.csv
 
 # 3) 格式驗證
 wc -l sample_submission.csv artifacts/formal_bilstm/submission_formal.csv
